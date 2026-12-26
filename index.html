@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Carnet de Détective Cluedo</title>
+    <style>
+        /* ==========================================
+           TOKENS DE DESIGN & THÈME DÉTECTIVE
+           ========================================== */
+        :root {
+            --bg-noir: #090c12;
+            --bg-ardoise: #121722;
+            --bg-carte: #182030;
+            --bg-hover: #222d42;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --border-gold: rgba(212, 175, 55, 0.5);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-gold: #e2c055;
+            --accent-gold-soft: rgba(226, 192, 85, 0.16);
+            --accent-crimson: #9f1239;
+            --state-x: #f87171;
+            --state-q: #fbbf24;
+            --state-check: #34d399;
+            --radius-sm: 9px;
+            --radius-md: 13px;
+            --radius-lg: 18px;
+            --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.35);
+            --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-serif: Georgia, "Times New Roman", serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 18% 0%, #1a263a 0%, var(--bg-noir) 60%);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.38;
+        }
+
+        /* ==========================================
+           HEADER ÉPURÉ & RÉSUMÉ D'ENQUÊTE
+           ========================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(18, 23, 34, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: var(--accent-gold);
+            letter-spacing: 0.02em;
+        }
+
+        .brand-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .save-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--state-check);
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+        }
+
+        .case-summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            flex: 1 1 320px;
+            justify-content: center;
+        }
+
+        .summary-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--bg-noir);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.76rem;
+            max-width: 240px;
+        }
+
+        .summary-chip.found {
+            border-color: rgba(52, 211, 153, 0.55);
+            background: rgba(52, 211, 153, 0.12);
+        }
+
+        .summary-label {
+            color: var(--text-muted);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .summary-value {
+            color: var(--accent-gold);
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-carte);
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            padding: 7px 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--border-gold);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #e2c055, #b68a1b);
+            color: #090c12;
+            border-color: transparent;
+        }
+
+        .btn-crimson {
+            background: rgba(159, 18, 57, 0.35);
+            border-color: rgba(244, 63, 94, 0.5);
+            color: #ffe4e6;
+        }
+
+        .btn-crimson:hover:not(:disabled) {
+            background: var(--accent-crimson);
+        }
+
+        /* Encart Logo Cluedo en haut à droite */
+        .logo-wrapper {
+            position: relative;
+        }
+
+        .logo-frame {
+            width: 106px;
+            height: 42px;
+            padding: 0;
+            border-radius: 11px;
+            border: 1px solid var(--border-gold);
+            background: #06090f;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        .logo-frame:hover {
+            border-color: var(--accent-gold);
+        }
+
+        .logo-frame svg,
+        .logo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .logo-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 230px;
+            background: var(--bg-carte);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-md);
+            padding: 6px;
+            box-shadow: var(--shadow-card);
+            display: none;
+            z-index: 60;
+        }
+
+        .logo-popover.open {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .logo-item {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-item:hover {
+            background: var(--bg-hover);
+            color: var(--accent-gold);
+        }
+
+        /* ==========================================
+           BARRE DE FILTRES & ACTIONS RAPIDES
+           ========================================== */
+        .app-main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-ardoise);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .filter-btn {
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-noir);
+            color: var(--text-muted);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            color: #090c12;
+            background: var(--accent-gold);
+            border-color: transparent;
+        }
+
+        .toolbar-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================
+           VUE PRINCIPALE « TOUT VOIR » (3 COLONNES)
+           ========================================== */
+        .board-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+
+        @media (min-width: 920px) {
+            .board-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .column-card {
+            background: var(--bg-ardoise);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+
+        .column-header {
+            padding: 11px 14px;
+            background: linear-gradient(90deg, rgba(159, 18, 57, 0.26), rgba(24, 32, 48, 0.95));
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .column-title {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--accent-gold);
+        }
+
+        .column-count {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-row {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) minmax(92px, 0.85fr);
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+        }
+
+        .card-row:last-child {
+            border-bottom: none;
+        }
+
+        .card-row.state-check {
+            background: rgba(52, 211, 153, 0.12);
+            box-shadow: inset 3px 0 0 var(--state-check);
+        }
+
+        .card-row.state-q {
+            background: rgba(251, 191, 36, 0.07);
+            box-shadow: inset 3px 0 0 var(--state-q);
+        }
+
+        .card-row.state-x {
+            opacity: 0.62;
+        }
+
+        .card-row.state-x .card-label {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .state-btn {
+            width: 42px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-noir);
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .state-btn.s-x {
+            color: var(--state-x);
+            border-color: rgba(248, 113, 113, 0.5);
+            background: rgba(248, 113, 113, 0.14);
+        }
+
+        .state-btn.s-q {
+            color: var(--state-q);
+            border-color: rgba(251, 191, 36, 0.5);
+            background: rgba(251, 191, 36, 0.14);
+        }
+
+        .state-btn.s-check {
+            color: var(--state-check);
+            border-color: rgba(52, 211, 153, 0.65);
+            background: rgba(52, 211, 153, 0.2);
+        }
+
+        .card-label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-row.state-check .card-label {
+            color: #a7f3d0;
+        }
+
+        .card-note {
+            width: 100%;
+            background: var(--bg-noir);
+            border: 1px solid var(--border-subtle);
+            border-radius: 7px;
+            padding: 6px 8px;
+            color: var(--text-main);
+            font-size: 0.76rem;
+        }
+
+        .card-note:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .empty-filter {
+            padding: 18px 12px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        /* ==========================================
+           BLOC NOTES LIBRES REPLIABLE
+           ========================================== */
+        .collapsible-panel {
+            background: var(--bg-ardoise);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+
+        .collapsible-toggle {
+            width: 100%;
+            border: none;
+            background: rgba(24, 32, 48, 0.9);
+            color: var(--accent-gold);
+            padding: 12px 16px;
+            font-family: var(--font-serif);
+            font-size: 0.98rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .collapsible-body {
+            padding: 14px 16px 16px;
+            border-top: 1px solid var(--border-subtle);
+            display: none;
+        }
+
+        .collapsible-panel.open .collapsible-body {
+            display: block;
+        }
+
+        .notes-area {
+            width: 100%;
+            min-height: 150px;
+            resize: vertical;
+            background: var(--bg-noir);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+        }
+
+        .notes-area:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .notes-actions {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================
+           TIROIR / MODALE ÉDITION DES CARTES
+           ========================================== */
+        .drawer-backdrop,
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            z-index: 70;
+        }
+
+        .drawer-backdrop.open {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .drawer-panel {
+            width: 100%;
+            max-width: 440px;
+            height: 100%;
+            background: var(--bg-ardoise);
+            border-left: 1px solid var(--border-gold);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .drawer-head {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .drawer-head h2 {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            color: var(--accent-gold);
+        }
+
+        .drawer-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: 112px 1fr auto;
+            gap: 6px;
+        }
+
+        .field {
+            background: var(--bg-noir);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            color: var(--text-main);
+            font-size: 0.84rem;
+        }
+
+        .drawer-cat {
+            background: var(--bg-carte);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .drawer-cat-title {
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            background: rgba(0, 0, 0, 0.22);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .drawer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+            font-size: 0.84rem;
+        }
+
+        .drawer-item:last-child {
+            border-bottom: none;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 80;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 390px;
+            background: var(--bg-carte);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .modal-box h3 {
+            margin: 0 0 8px;
+            font-family: var(--font-serif);
+            color: var(--accent-gold);
+            font-size: 1.08rem;
+        }
+
+        .modal-box p {
+            margin: 0 0 18px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%) translateY(14px);
+            background: var(--bg-carte);
+            color: var(--text-main);
+            border: 1px solid var(--border-gold);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 90;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-wrap">
+                <h1 class="brand-title">Carnet Cluedo</h1>
+                <div class="brand-meta">
+                    <span class="save-dot" aria-hidden="true"></span>
+                    <span id="save-status">Auto-sauvegarde</span>
+                </div>
+            </div>
+
+            <div class="case-summary" aria-label="Résumé de l'enquête">
+                <div class="summary-chip" id="chip-suspects">
+                    <span class="summary-label">Suspect :</span>
+                    <span class="summary-value" id="found-suspects">?</span>
+                </div>
+                <div class="summary-chip" id="chip-armes">
+                    <span class="summary-label">Arme :</span>
+                    <span class="summary-value" id="found-armes">?</span>
+                </div>
+                <div class="summary-chip" id="chip-lieux">
+                    <span class="summary-label">Lieu :</span>
+                    <span class="summary-value" id="found-lieux">?</span>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <button type="button" id="btn-undo" class="btn" disabled title="Annuler (Ctrl+Z)">↩ Annuler</button>
+                <button type="button" id="btn-reset" class="btn btn-crimson" title="Réinitialiser la partie">↺ Réinit.</button>
+
+                <div class="logo-wrapper">
+                    <button type="button" id="btn-logo" class="logo-frame" aria-haspopup="true" aria-expanded="false" title="Logo Cluedo — Charger ou gérer l'image">
+                        <svg id="logo-svg" viewBox="0 0 240 96" role="img" aria-label="Cluedo">
+                            <defs>
+                                <radialGradient id="cluedoGlow" cx="50%" cy="50%" r="65%">
+                                    <stop offset="0%" stop-color="#1b2b3d"/>
+                                    <stop offset="100%" stop-color="#06080d"/>
+                                </radialGradient>
+                                <pattern id="cluedoPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+                                    <circle cx="16" cy="16" r="6" fill="none" stroke="#d4af37" stroke-opacity="0.14" stroke-width="1"/>
+                                    <path d="M6 26 L26 6" stroke="#cbd5e1" stroke-opacity="0.12" stroke-width="1"/>
+                                </pattern>
+                            </defs>
+                            <rect width="240" height="96" fill="url(#cluedoGlow)"/>
+                            <rect width="240" height="96" fill="url(#cluedoPattern)"/>
+                            <g stroke="#d4af37" stroke-opacity="0.6" stroke-width="2" fill="none" stroke-linecap="round">
+                                <path d="M18 14 L34 26"/>
+                                <path d="M206 82 L222 68"/>
+                                <circle cx="216" cy="22" r="5"/>
+                                <line x1="216" y1="27" x2="216" y2="39"/>
+                            </g>
+                            <text x="120" y="61" text-anchor="middle" fill="#ffffff"
+                                font-family="system-ui, -apple-system, sans-serif"
+                                font-size="44" font-weight="900" letter-spacing="-1.5"
+                                transform="skewX(-6)">Cluedo</text>
+                        </svg>
+                        <img id="logo-img" alt="Logo Cluedo" style="display: none;">
+                    </button>
+
+                    <div id="logo-popover" class="logo-popover" role="menu">
+                        <label for="logo-file-input" class="logo-item">
+                            <span>🖼️</span>
+                            <span>Importer / remplacer cluedo.jpeg…</span>
+                        </label>
+                        <input id="logo-file-input" type="file" accept="image/*" style="display: none;">
+                        <button type="button" id="btn-logo-default" class="logo-item">
+                            <span>↺</span>
+                            <span>Rendu SVG par défaut</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <!-- Barre de filtres & accès tiroir cartes -->
+        <section class="toolbar" aria-label="Filtres et outils">
+            <div class="filter-group" role="group" aria-label="Filtrer les cartes">
+                <button type="button" class="filter-btn active" data-filter="all">Tout</button>
+                <button type="button" class="filter-btn" data-filter="remaining">Restants</button>
+                <button type="button" class="filter-btn" data-filter="check">Trouvés (✓)</button>
+                <button type="button" class="filter-btn" data-filter="x">Écartés (✗)</button>
+            </div>
+            <div class="toolbar-right">
+                <span id="global-counter">0 / 0 annotés</span>
+                <button type="button" id="btn-open-drawer" class="btn btn-gold">🃏 Éditer cartes</button>
+            </div>
+        </section>
+
+        <!-- Vue principale unique en 3 colonnes -->
+        <section class="board-grid" id="board-grid" aria-label="Tableau d'enquête"></section>
+
+        <!-- Bloc notes libres repliable -->
+        <section class="collapsible-panel" id="notes-panel">
+            <button type="button" class="collapsible-toggle" id="btn-toggle-notes" aria-expanded="false">
+                <span>📝 Notes libres de partie</span>
+                <span id="notes-chevron">▾</span>
+            </button>
+            <div class="collapsible-body">
+                <textarea id="notes-area" class="notes-area" placeholder="Ordre des joueurs, déclarations, soupçons rapides..."></textarea>
+                <div class="notes-actions">
+                    <span id="notes-count">0 caractère</span>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="btn-copy-notes" class="btn">📋 Copier</button>
+                        <button type="button" id="btn-export-notes" class="btn btn-gold">⬇ Exporter .txt</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Tiroir d'édition rapide des cartes -->
+    <div id="cards-drawer" class="drawer-backdrop" aria-hidden="true">
+        <aside class="drawer-panel" role="dialog" aria-label="Édition des cartes">
+            <div class="drawer-head">
+                <h2>Édition des cartes</h2>
+                <button type="button" id="btn-close-drawer" class="btn">✕ Fermer</button>
+            </div>
+            <div class="drawer-body">
+                <form id="add-card-form" class="add-form">
+                    <select id="new-card-cat" class="field" aria-label="Catégorie">
+                        <option value="suspects">Suspects</option>
+                        <option value="armes">Armes</option>
+                        <option value="lieux">Lieux</option>
+                    </select>
+                    <input id="new-card-name" type="text" class="field" placeholder="Nouvelle carte…" maxlength="60" required>
+                    <button type="submit" class="btn btn-gold">+ OK</button>
+                </form>
+                <div id="drawer-categories" style="display: flex; flex-direction: column; gap: 12px;"></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modale de confirmation -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <h3 id="modal-title">Confirmation</h3>
+            <p id="modal-text"></p>
+            <div class="modal-actions">
+                <button type="button" id="modal-cancel" class="btn">Annuler</button>
+                <button type="button" id="modal-ok" class="btn btn-crimson">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'cluedo_carnet_tout_voir_v1';
+            const CATEGORIES = [
+                { key: 'suspects', label: 'Suspects' },
+                { key: 'armes', label: 'Armes' },
+                { key: 'lieux', label: 'Lieux' }
+            ];
+
+            const DEFAULT_CARDS = {
+                suspects: [
+                    'Colonel Moutarde', 'Professeur Violet', 'Mademoiselle Rose',
+                    'Madame Leblanc', 'Madame Pervenche', 'Docteur Olive'
+                ],
+                armes: [
+                    'Poignard', 'Chandelier', 'Revolver',
+                    'Corde', 'Clé anglaise', 'Matraque'
+                ],
+                lieux: [
+                    'Cuisine', 'Salon', 'Salle à manger', 'Bureau',
+                    'Bibliothèque', 'Billard', 'Véranda', 'Hall', 'Salle de bal'
+                ]
+            };
+
+            const CYCLE = ['', 'x', 'q', 'check'];
+            const LABELS = { '': '—', x: '✗', q: '?', check: '✓' };
+
+            function createDefaultState() {
+                return {
+                    filter: 'all',
+                    notesOpen: false,
+                    cards: {
+                        suspects: DEFAULT_CARDS.suspects.slice(),
+                        armes: DEFAULT_CARDS.armes.slice(),
+                        lieux: DEFAULT_CARDS.lieux.slice()
+                    },
+                    statuses: {},
+                    notesRow: {},
+                    notesFree: '',
+                    customLogo: ''
+                };
+            }
+
+            let state = loadState();
+            let undoStack = [];
+            const MAX_UNDO = 50;
+            let pendingModalCb = null;
+            let toastTimer = null;
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return createDefaultState();
+                    const p = JSON.parse(raw);
+                    const def = createDefaultState();
+                    return {
+                        filter: ['all', 'remaining', 'check', 'x'].includes(p.filter) ? p.filter : 'all',
+                        notesOpen: Boolean(p.notesOpen),
+                        cards: {
+                            suspects: Array.isArray(p.cards?.suspects) ? p.cards.suspects : def.cards.suspects,
+                            armes: Array.isArray(p.cards?.armes) ? p.cards.armes : def.cards.armes,
+                            lieux: Array.isArray(p.cards?.lieux) ? p.cards.lieux : def.cards.lieux
+                        },
+                        statuses: p.statuses && typeof p.statuses === 'object' ? p.statuses : {},
+                        notesRow: p.notesRow && typeof p.notesRow === 'object' ? p.notesRow : {},
+                        notesFree: typeof p.notesFree === 'string' ? p.notesFree : '',
+                        customLogo: typeof p.customLogo === 'string' ? p.customLogo : ''
+                    };
+                } catch (_) {
+                    return createDefaultState();
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    document.getElementById('save-status').textContent = 'Sauvegardé';
+                } catch (_) {
+                    document.getElementById('save-status').textContent = 'Stockage plein';
+                }
+            }
+
+            function pushUndo() {
+                undoStack.push(JSON.stringify({
+                    cards: state.cards,
+                    statuses: state.statuses,
+                    notesRow: state.notesRow,
+                    notesFree: state.notesFree
+                }));
+                if (undoStack.length > MAX_UNDO) undoStack.shift();
+                syncUndo();
+            }
+
+            function syncUndo() {
+                document.getElementById('btn-undo').disabled = undoStack.length === 0;
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+            }
+
+            function keyOf(cat, name) {
+                return cat + '::' + name;
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function openModal(title, text, cb) {
+                pendingModalCb = cb;
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-text').textContent = text;
+                document.getElementById('confirm-modal').classList.add('open');
+            }
+
+            function closeModal() {
+                pendingModalCb = null;
+                document.getElementById('confirm-modal').classList.remove('open');
+            }
+
+            /* ==========================================
+               LOGO CLUEDO (AUTO-DETECT cluedo.jpeg + SVG)
+               ========================================== */
+            function renderLogo() {
+                const img = document.getElementById('logo-img');
+                const svg = document.getElementById('logo-svg');
+                const src = state.customLogo || 'cluedo.jpeg';
+
+                img.onload = () => {
+                    img.style.display = 'block';
+                    svg.style.display = 'none';
+                };
+                img.onerror = () => {
+                    img.removeAttribute('src');
+                    img.style.display = 'none';
+                    svg.style.display = 'block';
+                };
+                img.src = src;
+            }
+
+            /* ==========================================
+               RÉSUMÉ D'ENQUÊTE & COMPTEURS
+               ========================================== */
+            function updateSummary() {
+                let totalCards = 0;
+                let totalAnnotated = 0;
+
+                CATEGORIES.forEach((cat) => {
+                    const list = state.cards[cat.key] || [];
+                    totalCards += list.length;
+                    const found = list.filter((n) => state.statuses[keyOf(cat.key, n)] === 'check');
+                    totalAnnotated += list.filter((n) => Boolean(state.statuses[keyOf(cat.key, n)])).length;
+
+                    const valEl = document.getElementById('found-' + cat.key);
+                    const chipEl = document.getElementById('chip-' + cat.key);
+                    if (found.length === 1) {
+                        valEl.textContent = found[0];
+                        chipEl.classList.add('found');
+                    } else if (found.length > 1) {
+                        valEl.textContent = found.length + ' ✓';
+                        chipEl.classList.add('found');
+                    } else {
+                        valEl.textContent = '?';
+                        chipEl.classList.remove('found');
+                    }
+                });
+
+                document.getElementById('global-counter').textContent =
+                    totalAnnotated + ' / ' + totalCards + ' annotés';
+            }
+
+            /* ==========================================
+               RENDU DE LA VUE « TOUT VOIR »
+               ========================================== */
+            function matchFilter(status) {
+                if (state.filter === 'all') return true;
+                if (state.filter === 'remaining') return status !== 'x';
+                return status === state.filter;
+            }
+
+            function renderBoard() {
+                const grid = document.getElementById('board-grid');
+                grid.innerHTML = '';
+
+                document.querySelectorAll('.filter-btn').forEach((btn) => {
+                    btn.classList.toggle('active', btn.dataset.filter === state.filter);
+                });
+
+                CATEGORIES.forEach((cat) => {
+                    const list = state.cards[cat.key] || [];
+                    const filtered = list.filter((name) => matchFilter(state.statuses[keyOf(cat.key, name)] || ''));
+                    const remainingCount = list.filter((name) => state.statuses[keyOf(cat.key, name)] !== 'x').length;
+
+                    const col = document.createElement('article');
+                    col.className = 'column-card';
+
+                    const head = document.createElement('div');
+                    head.className = 'column-header';
+                    head.innerHTML =
+                        '<h2 class="column-title">' + escapeHtml(cat.label) + '</h2>' +
+                        '<span class="column-count">' + remainingCount + ' restants / ' + list.length + '</span>';
+                    col.appendChild(head);
+
+                    const body = document.createElement('div');
+                    body.className = 'card-list';
+
+                    if (!filtered.length) {
+                        const empty = document.createElement('div');
+                        empty.className = 'empty-filter';
+                        empty.textContent = 'Aucune carte dans ce filtre.';
+                        body.appendChild(empty);
+                    } else {
+                        filtered.forEach((name) => {
+                            const k = keyOf(cat.key, name);
+                            const st = state.statuses[k] || '';
+
+                            const row = document.createElement('div');
+                            row.className = 'card-row' + (st ? ' state-' + st : '');
+
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'state-btn' + (st ? ' s-' + st : '');
+                            btn.textContent = LABELS[st];
+                            btn.setAttribute('aria-label', name + ' : ' + (st || 'vide'));
+                            btn.addEventListener('click', () => {
+                                pushUndo();
+                                const next = CYCLE[(CYCLE.indexOf(st) + 1) % CYCLE.length];
+                                if (next) state.statuses[k] = next;
+                                else delete state.statuses[k];
+                                saveState();
+                                renderBoard();
+                                updateSummary();
+                            });
+
+                            const label = document.createElement('span');
+                            label.className = 'card-label';
+                            label.title = name;
+                            label.textContent = name;
+
+                            const note = document.createElement('input');
+                            note.type = 'text';
+                            note.className = 'card-note';
+                            note.value = state.notesRow[k] || '';
+                            note.placeholder = 'Note…';
+                            note.maxLength = 60;
+                            let savedUndo = false;
+                            note.addEventListener('focus', () => { savedUndo = false; });
+                            note.addEventListener('input', () => {
+                                if (!savedUndo) {
+                                    pushUndo();
+                                    savedUndo = true;
+                                }
+                                if (note.value.trim()) state.notesRow[k] = note.value;
+                                else delete state.notesRow[k];
+                                saveState();
+                            });
+
+                            row.appendChild(btn);
+                            row.appendChild(label);
+                            row.appendChild(note);
+                            body.appendChild(row);
+                        });
+                    }
+
+                    col.appendChild(body);
+                    grid.appendChild(col);
+                });
+            }
+
+            /* ==========================================
+               TIROIR ÉDITION DES CARTES
+               ========================================== */
+            function renderDrawer() {
+                const container = document.getElementById('drawer-categories');
+                container.innerHTML = '';
+
+                CATEGORIES.forEach((cat) => {
+                    const list = state.cards[cat.key] || [];
+                    const box = document.createElement('div');
+                    box.className = 'drawer-cat';
+                    box.innerHTML = '<div class="drawer-cat-title">' + escapeHtml(cat.label) + ' (' + list.length + ')</div>';
+
+                    list.forEach((name, idx) => {
+                        const row = document.createElement('div');
+                        row.className = 'drawer-item';
+
+                        const span = document.createElement('span');
+                        span.textContent = name;
+
+                        const actions = document.createElement('div');
+                        actions.style.display = 'flex';
+                        actions.style.gap = '4px';
+
+                        const renameBtn = document.createElement('button');
+                        renameBtn.type = 'button';
+                        renameBtn.className = 'btn';
+                        renameBtn.textContent = 'Renommer';
+                        renameBtn.addEventListener('click', () => {
+                            const updated = window.prompt('Nouveau nom :', name);
+                            if (updated === null) return;
+                            const clean = updated.trim();
+                            if (!clean || clean === name) return;
+                            pushUndo();
+                            const oldK = keyOf(cat.key, name);
+                            const newK = keyOf(cat.key, clean);
+                            if (state.statuses[oldK]) {
+                                state.statuses[newK] = state.statuses[oldK];
+                                delete state.statuses[oldK];
+                            }
+                            if (state.notesRow[oldK]) {
+                                state.notesRow[newK] = state.notesRow[oldK];
+                                delete state.notesRow[oldK];
+                            }
+                            state.cards[cat.key][idx] = clean;
+                            saveState();
+                            renderBoard();
+                            renderDrawer();
+                            updateSummary();
+                            showToast('Carte renommée');
+                        });
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'btn btn-crimson';
+                        delBtn.textContent = '✕';
+                        delBtn.title = 'Supprimer';
+                        delBtn.addEventListener('click', () => {
+                            pushUndo();
+                            const oldK = keyOf(cat.key, name);
+                            delete state.statuses[oldK];
+                            delete state.notesRow[oldK];
+                            state.cards[cat.key].splice(idx, 1);
+                            saveState();
+                            renderBoard();
+                            renderDrawer();
+                            updateSummary();
+                            showToast('Carte supprimée');
+                        });
+
+                        actions.appendChild(renameBtn);
+                        actions.appendChild(delBtn);
+                        row.appendChild(span);
+                        row.appendChild(actions);
+                        box.appendChild(row);
+                    });
+
+                    container.appendChild(box);
+                });
+            }
+
+            /* ==========================================
+               NOTES LIBRES
+               ========================================== */
+            function syncNotesPanel() {
+                const panel = document.getElementById('notes-panel');
+                const btn = document.getElementById('btn-toggle-notes');
+                const chevron = document.getElementById('notes-chevron');
+                panel.classList.toggle('open', state.notesOpen);
+                btn.setAttribute('aria-expanded', String(state.notesOpen));
+                chevron.textContent = state.notesOpen ? '▴' : '▾';
+
+                const area = document.getElementById('notes-area');
+                area.value = state.notesFree;
+                document.getElementById('notes-count').textContent =
+                    state.notesFree.length + (state.notesFree.length > 1 ? ' caractères' : ' caractère');
+            }
+
+            /* ==========================================
+               ÉVÉNEMENTS
+               ========================================== */
+            document.querySelectorAll('.filter-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.filter = btn.dataset.filter;
+                    saveState();
+                    renderBoard();
+                });
+            });
+
+            document.getElementById('btn-undo').addEventListener('click', () => {
+                if (!undoStack.length) return;
+                const snap = JSON.parse(undoStack.pop());
+                state.cards = snap.cards;
+                state.statuses = snap.statuses;
+                state.notesRow = snap.notesRow;
+                state.notesFree = snap.notesFree;
+                saveState();
+                syncUndo();
+                renderBoard();
+                renderDrawer();
+                syncNotesPanel();
+                updateSummary();
+                showToast('Action annulée');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+                    const undoBtn = document.getElementById('btn-undo');
+                    if (!undoBtn.disabled) {
+                        e.preventDefault();
+                        undoBtn.click();
+                    }
+                }
+            });
+
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                openModal(
+                    'Réinitialiser la partie ?',
+                    'Tous les états, notes rapides, notes libres et cartes personnalisées seront réinitialisés.',
+                    () => {
+                        const keepLogo = state.customLogo;
+                        state = createDefaultState();
+                        state.customLogo = keepLogo;
+                        undoStack = [];
+                        saveState();
+                        syncUndo();
+                        renderBoard();
+                        renderDrawer();
+                        syncNotesPanel();
+                        updateSummary();
+                        showToast('Partie réinitialisée');
+                    }
+                );
+            });
+
+            // Logo menu
+            const logoBtn = document.getElementById('btn-logo');
+            const logoPopover = document.getElementById('logo-popover');
+            const logoFileInput = document.getElementById('logo-file-input');
+
+            logoBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const open = logoPopover.classList.toggle('open');
+                logoBtn.setAttribute('aria-expanded', String(open));
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!logoPopover.contains(e.target) && !logoBtn.contains(e.target)) {
+                    logoPopover.classList.remove('open');
+                    logoBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            logoFileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    state.customLogo = String(reader.result || '');
+                    saveState();
+                    renderLogo();
+                    logoPopover.classList.remove('open');
+                    showToast('Image logo enregistrée');
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            });
+
+            document.getElementById('btn-logo-default').addEventListener('click', () => {
+                state.customLogo = '';
+                saveState();
+                renderLogo();
+                logoPopover.classList.remove('open');
+                showToast('Rendu SVG restauré');
+            });
+
+            // Tiroir cartes
+            const drawer = document.getElementById('cards-drawer');
+            document.getElementById('btn-open-drawer').addEventListener('click', () => {
+                renderDrawer();
+                drawer.classList.add('open');
+                drawer.setAttribute('aria-hidden', 'false');
+            });
+            document.getElementById('btn-close-drawer').addEventListener('click', () => {
+                drawer.classList.remove('open');
+                drawer.setAttribute('aria-hidden', 'true');
+            });
+            drawer.addEventListener('click', (e) => {
+                if (e.target === drawer) {
+                    drawer.classList.remove('open');
+                    drawer.setAttribute('aria-hidden', 'true');
+                }
+            });
+
+            document.getElementById('add-card-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const cat = document.getElementById('new-card-cat').value;
+                const input = document.getElementById('new-card-name');
+                const name = input.value.trim();
+                if (!name) return;
+                pushUndo();
+                state.cards[cat].push(name);
+                input.value = '';
+                saveState();
+                renderBoard();
+                renderDrawer();
+                updateSummary();
+                showToast('Carte ajoutée');
+            });
+
+            // Notes libres
+            document.getElementById('btn-toggle-notes').addEventListener('click', () => {
+                state.notesOpen = !state.notesOpen;
+                saveState();
+                syncNotesPanel();
+            });
+
+            let notesUndoDone = false;
+            const notesArea = document.getElementById('notes-area');
+            notesArea.addEventListener('focus', () => { notesUndoDone = false; });
+            notesArea.addEventListener('input', () => {
+                if (!notesUndoDone) {
+                    pushUndo();
+                    notesUndoDone = true;
+                }
+                state.notesFree = notesArea.value;
+                document.getElementById('notes-count').textContent =
+                    state.notesFree.length + (state.notesFree.length > 1 ? ' caractères' : ' caractère');
+                saveState();
+            });
+
+            document.getElementById('btn-copy-notes').addEventListener('click', () => {
+                const ta = document.createElement('textarea');
+                ta.value = state.notesFree;
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Notes copiées');
+                } catch (_) {
+                    showToast('Copie impossible');
+                }
+                document.body.removeChild(ta);
+            });
+
+            document.getElementById('btn-export-notes').addEventListener('click', () => {
+                const blob = new Blob([state.notesFree], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'notes-cluedo.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Export .txt prêt');
+            });
+
+            // Modale
+            document.getElementById('modal-cancel').addEventListener('click', closeModal);
+            document.getElementById('confirm-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'confirm-modal') closeModal();
+            });
+            document.getElementById('modal-ok').addEventListener('click', () => {
+                const cb = pendingModalCb;
+                closeModal();
+                if (cb) cb();
+            });
+
+            // Démarrage
+            renderLogo();
+            syncNotesPanel();
+            renderBoard();
+            updateSummary();
+            syncUndo();
+        })();
+    </script>
+</body>
+</html>
